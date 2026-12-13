@@ -1,0 +1,555 @@
+<DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prodify - ডেইলি প্রোডাক্টিভিটি ও টাস্ক ম্যানেজার</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Hind Siliguri"', '"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            900: '#14532d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif; }
+        .glass-card { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); }
+        .dark .glass-card { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
+    
+    <!-- Header / Navbar -->
+    <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+                    <i class="fa-solid fa-check-double text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
+                        Prodify <span class="text-xs px-2 py-0.5 rounded-full bg-brand-100 text-brand-700 font-semibold">প্রো</span>
+                    </h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">আপনার আজকের লক্ষ্য ও প্রোডাক্টিভিটি এক নজরে</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <div class="hidden md:flex items-center bg-slate-100 px-3 py-1.5 rounded-full text-xs font-medium text-slate-600">
+                    <i class="fa-regular fa-calendar-days text-brand-600 mr-2"></i>
+                    <span id="current-date-display">--</span>
+                </div>
+                <button onclick="openTaskModal()" class="bg-brand-600 hover:bg-brand-700 active:scale-95 text-white px-4 py-2 rounded-xl text-sm font-medium shadow-lg shadow-brand-600/20 transition flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>নতুন টাস্ক</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        
+        <!-- Analytics & Progress Stats -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-slate-500">মোট টাস্ক</p>
+                    <h3 id="stat-total" class="text-2xl font-bold text-slate-900 mt-1">0</h3>
+                    <span class="text-xs text-slate-400 mt-1 inline-block">আজকের নির্ধারিত</span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-list-check"></i>
+                </div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-slate-500">সম্পন্ন হয়েছে</p>
+                    <h3 id="stat-completed" class="text-2xl font-bold text-emerald-600 mt-1">0</h3>
+                    <span id="stat-completion-rate" class="text-xs text-emerald-600 font-semibold mt-1 inline-block">0% সম্পন্ন</span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-slate-500">বাকি আছে</p>
+                    <h3 id="stat-pending" class="text-2xl font-bold text-amber-600 mt-1">0</h3>
+                    <span class="text-xs text-amber-600 font-medium mt-1 inline-block">মনোযোগ দিন</span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-slate-500">উচ্চ অগ্রাধিকার</p>
+                    <h3 id="stat-high-priority" class="text-2xl font-bold text-rose-600 mt-1">0</h3>
+                    <span class="text-xs text-rose-500 font-medium mt-1 inline-block">জরুরী কাজ</span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search, Filter & Controls Bar -->
+        <section class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+            <!-- Search Input -->
+            <div class="relative w-full md:w-80">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input type="text" id="search-input" oninput="filterTasks()" placeholder="টাস্ক খুঁজুন..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition">
+            </div>
+
+            <!-- Category & Status Tabs -->
+            <div class="flex flex-wrap items-center gap-2 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
+                <button onclick="setCategoryFilter('all')" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-brand-600 text-white shadow-sm transition" data-cat="all">সব ক্যাটাগরি</button>
+                <button onclick="setCategoryFilter('কাজ')" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition" data-cat="কাজ">অফিস/কাজ</button>
+                <button onclick="setCategoryFilter('ব্যক্তিগত')" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition" data-cat="ব্যক্তিগত">ব্যক্তিগত</button>
+                <button onclick="setCategoryFilter('পড়াশোনা')" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition" data-cat="পড়াশোনা">পড়াশোনা</button>
+                <button onclick="setCategoryFilter('স্বাস্থ্য')" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition" data-cat="স্বাস্থ্য">স্বাস্থ্য</button>
+            </div>
+
+            <!-- Status Filter Dropdown -->
+            <div class="flex items-center gap-2 w-full md:w-auto justify-end">
+                <select id="status-filter" onchange="filterTasks()" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+                    <option value="all">সকল স্ট্যাটাস</option>
+                    <option value="pending">বাকি আছে</option>
+                    <option value="completed">সম্পন্ন</option>
+                </select>
+                <select id="priority-filter" onchange="filterTasks()" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+                    <option value="all">সকল অগ্রাধিকার</option>
+                    <option value="উচ্চ">উচ্চ অগ্রাধিকার</option>
+                    <option value="মধ্যম">মধ্যম</option>
+                    <option value="নিম্ন">নিম্ন</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- Task List Section -->
+        <section class="space-y-4">
+            <div class="flex items-center justify-between px-1">
+                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <span>আপনার টাস্কসমূহ</span>
+                    <span id="task-count-badge" class="text-xs px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-semibold">0</span>
+                </h2>
+                <button onclick="clearCompletedTasks()" class="text-xs text-rose-600 hover:text-rose-700 font-medium transition">
+                    সম্পন্ন টাস্কগুলো মুছুন
+                </button>
+            </div>
+
+            <div id="task-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Dynamic Tasks Will Render Here -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden flex flex-col items-center justify-center p-12 bg-white rounded-2xl border border-slate-200 text-center">
+                <div class="w-16 h-16 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center text-2xl mb-4">
+                    <i class="fa-solid fa-clipboard-check"></i>
+                </div>
+                <h3 class="text-base font-bold text-slate-800">কোনো টাস্ক পাওয়া যায়নি</h3>
+                <p class="text-xs text-slate-500 max-w-sm mt-1">আপনার নতুন লক্ষ্য বা কাজ যোগ করতে উপরে "নতুন টাস্ক" বাটনে ক্লিক করুন।</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Create / Edit Task Modal -->
+    <div id="task-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden animate-fade-in border border-slate-200">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
+                <h3 id="modal-title" class="text-base font-bold text-slate-900">নতুন টাস্ক তৈরি করুন</h3>
+                <button onclick="closeTaskModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+            <form id="task-form" onsubmit="handleTaskSubmit(event)" class="p-6 space-y-4">
+                <input type="hidden" id="task-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">টাস্কের শিরোনাম *</label>
+                    <input type="text" id="form-title" required placeholder="যেমন: প্রজেক্ট প্রপোজাল জমা দেওয়া..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ক্যাটাগরি</label>
+                        <select id="form-category" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                            <option value="কাজ">অফিস/কাজ</option>
+                            <option value="ব্যক্তিগত">ব্যক্তিগত</option>
+                            <option value="পড়াশোনা">পড়াশোনা</option>
+                            <option value="স্বাস্থ্য">স্বাস্থ্য</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">অগ্রাধিকার</label>
+                        <select id="form-priority" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                            <option value="উচ্চ">উচ্চ অগ্রাধিকার</option>
+                            <option value="মধ্যম" selected>মধ্যম</option>
+                            <option value="নিম্ন">নিম্ন</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">নির্ধারিত তারিখ (Due Date)</label>
+                    <input type="date" id="form-date" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">বিবরণ (ঐচ্ছিক)</label>
+                    <textarea id="form-description" rows="3" placeholder="টাস্ক সম্পর্কে বিস্তারিত নোট..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"></textarea>
+                </div>
+                <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-200">
+                    <button type="button" onclick="closeTaskModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition">বাতিল</button>
+                    <button type="submit" class="px-5 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-medium shadow-lg shadow-brand-600/20 transition">সংরক্ষণ করুন</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+    <!-- Footer -->
+    <footer class="mt-auto border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
+        <p>© ২০২৪ Prodify Pro • সর্বস্বত্ব সংরক্ষিত। তৈরি ও ডিজাইন করা হয়েছে আধুনিক ওয়েব প্রযুক্তিতে।</p>
+    </footer>
+
+    <!-- Client-side Logic -->
+    <script>
+        let tasks = [];
+        let currentCategory = 'all';
+
+        // Initial sample data if localstorage is empty
+        const defaultTasks = [
+            {
+                id: '1',
+                title: 'সকালের ওয়াক ও এক্সারসাইজ',
+                category: 'স্বাস্থ্য',
+                priority: 'উচ্চ',
+                due_date: new Date().toISOString().split('T')[0],
+                completed: true,
+                description: 'পার্কে ৩০ মিনিট হাঁটা এবং স্ট্রেচিং করা।'
+            },
+            {
+                id: '2',
+                title: 'সাপ্তাহিক রিমোট টিম মিটিং',
+                category: 'কাজ',
+                priority: 'উচ্চ',
+                due_date: new Date().toISOString().split('T')[0],
+                completed: false,
+                description: 'প্রজেক্ট আপডেট ও স্প্রিন্ট প্ল্যানিং আলোচনা।'
+            },
+            {
+                id: '3',
+                title: 'নতুন প্রোগ্রামিং বই পড়া (অধ্যায় ৪)',
+                category: 'পড়াশোনা',
+                priority: 'মধ্যম',
+                due_date: new Date(Date.now() + 86400000).toISOString().split('T')[0],
+                completed: false,
+                description: 'জাভাস্ক্রিপ্ট অ্যাসিনক্রোনাস প্রোগ্রামিং ও প্রমিস।'
+            },
+            {
+                id: '4',
+                title: 'গ্রোসারি বাজার ও সবজি কেনা',
+                category: 'ব্যক্তিগত',
+                priority: 'নিম্ন',
+                due_date: new Date().toISOString().split('T')[0],
+                completed: false,
+                description: 'টাটকা শাকসবজি এবং ফলমূল সুপারশপ থেকে নিয়ে আসা।'
+            }
+        ];
+
+        // Load tasks on load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Date display
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('current-date-display').innerText = new Date().toLocaleDateString('bn-BD', options);
+            
+            loadTasks();
+        });
+
+        function loadTasks() {
+            try {
+                const saved = localStorage.getItem('prodify_tasks');
+                if (saved) {
+                    tasks = JSON.parse(saved);
+                } else {
+                    tasks = defaultTasks;
+                    saveTasks();
+                }
+            } catch (e) {
+                tasks = defaultTasks;
+            }
+            render();
+        }
+
+        function saveTasks() {
+            try {
+                localStorage.setItem('prodify_tasks', JSON.stringify(tasks));
+            } catch (e) {}
+        }
+
+        // Supabase REST helper integration check
+        async function syncWithSupabase() {
+            if (window.__APP_SUPABASE_CONFIG__?.url && window.__APP_SUPABASE_CONFIG__?.anonKey) {
+                try {
+                    const cfg = window.__APP_SUPABASE_CONFIG__;
+                    const res = await fetch(`${cfg.url}/rest/v1/prodify_tasks?select=*`, {
+                        headers: {
+                            apikey: cfg.anonKey,
+                            Authorization: `Bearer ${cfg.anonKey}`,
+                            "Content-Type": "application/json"
+                        }
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data && data.length > 0) {
+                            tasks = data;
+                            render();
+                        }
+                    }
+                } catch(err) {}
+            }
+        }
+
+        function render() {
+            renderStats();
+            renderTasksList();
+        }
+
+        function renderStats() {
+            const total = tasks.length;
+            const completed = tasks.filter(t => t.completed).length;
+            const pending = total - completed;
+            const highPriority = tasks.filter(t => t.priority === 'উচ্চ' && !t.completed).length;
+            const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            document.getElementById('stat-total').innerText = total;
+            document.getElementById('stat-completed').innerText = completed;
+            document.getElementById('stat-pending').innerText = pending;
+            document.getElementById('stat-high-priority').innerText = highPriority;
+            document.getElementById('stat-completion-rate').innerText = `${rate}% সম্পন্ন`;
+        }
+
+        function setCategoryFilter(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.getAttribute('data-cat') === cat) {
+                    btn.className = 'cat-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-brand-600 text-white shadow-sm transition';
+                } else {
+                    btn.className = 'cat-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+                }
+            });
+            renderTasksList();
+        }
+
+        function filterTasks() {
+            renderTasksList();
+        }
+
+        function renderTasksList() {
+            const searchVal = document.getElementById('search-input').value.toLowerCase();
+            const statusVal = document.getElementById('status-filter').value;
+            const priorityVal = document.getElementById('priority-filter').value;
+
+            const filtered = tasks.filter(t => {
+                const matchCat = currentCategory === 'all' || t.category === currentCategory;
+                const matchSearch = t.title.toLowerCase().includes(searchVal) || (t.description && t.description.toLowerCase().includes(searchVal));
+                
+                let matchStatus = true;
+                if (statusVal === 'pending') matchStatus = !t.completed;
+                if (statusVal === 'completed') matchStatus = t.completed;
+
+                let matchPriority = true;
+                if (priorityVal !== 'all') matchPriority = t.priority === priorityVal;
+
+                return matchCat && matchSearch && matchStatus && matchPriority;
+            });
+
+            const container = document.getElementById('task-list');
+            const emptyState = document.getElementById('empty-state');
+            document.getElementById('task-count-badge').innerText = filtered.length;
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            container.innerHTML = filtered.map(t => {
+                let priorityColor = 'bg-slate-100 text-slate-700';
+                if (t.priority === 'উচ্চ') priorityColor = 'bg-rose-50 text-rose-700 border border-rose-200';
+                if (t.priority === 'মধ্যম') priorityColor = 'bg-amber-50 text-amber-700 border border-amber-200';
+                if (t.priority === 'নিম্ন') priorityColor = 'bg-blue-50 text-blue-700 border border-blue-200';
+
+                return `
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4 animate-fade-in ${t.completed ? 'opacity-75 bg-slate-50/60' : ''}">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-start space-x-3">
+                                <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTaskStatus('${t.id}')" class="mt-1 w-5 h-5 rounded text-brand-600 focus:ring-brand-500 cursor-pointer">
+                                <div>
+                                    <h4 class="text-sm font-bold text-slate-900 ${t.completed ? 'line-through text-slate-500' : ''}">${escapeHtml(t.title)}</h4>
+                                    ${t.description ? `<p class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHtml(t.description)}</p>` : ''}
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <button onclick="editTask('${t.id}')" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center transition" title="সম্পাদনা">
+                                    <i class="fa-solid fa-pen text-xs"></i>
+                                </button>
+                                <button onclick="deleteTask('${t.id}')" class="w-8 h-8 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-600 flex items-center justify-center transition" title="মুছে ফেলুন">
+                                    <i class="fa-solid fa-trash text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">${t.category}</span>
+                                <span class="px-2.5 py-1 rounded-lg ${priorityColor} font-medium">${t.priority}</span>
+                            </div>
+                            ${t.due_date ? `<div class="text-slate-400 flex items-center gap-1"><i class="fa-regular fa-calendar"></i><span>${t.due_date}</span></div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleTaskStatus(id) {
+            tasks = tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
+            saveTasks();
+            render();
+            showToast('টাস্ক স্ট্যাটাস আপডেট করা হয়েছে');
+        }
+
+        function deleteTask(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            saveTasks();
+            render();
+            showToast('টাস্ক সফলভাবে মুছে ফেলা হয়েছে', 'error');
+        }
+
+        function clearCompletedTasks() {
+            const count = tasks.filter(t => t.completed).length;
+            if (count === 0) {
+                showToast('কোনো সম্পন্ন টাস্ক নেই', 'error');
+                return;
+            }
+            tasks = tasks.filter(t => !t.completed);
+            saveTasks();
+            render();
+            showToast('সকল সম্পন্ন টাস্ক মুছে ফেলা হয়েছে');
+        }
+
+        function openTaskModal(taskId = null) {
+            const modal = document.getElementById('task-modal');
+            const form = document.getElementById('task-form');
+            form.reset();
+            document.getElementById('task-id').value = '';
+            
+            if (taskId) {
+                document.getElementById('modal-title').innerText = 'টাস্ক সম্পাদনা করুন';
+                const task = tasks.find(t => t.id === taskId);
+                if (task) {
+                    document.getElementById('task-id').value = task.id;
+                    document.getElementById('form-title').value = task.title;
+                    document.getElementById('form-category').value = task.category;
+                    document.getElementById('form-priority').value = task.priority;
+                    document.getElementById('form-date').value = task.due_date || '';
+                    document.getElementById('form-description').value = task.description || '';
+                }
+            } else {
+                document.getElementById('modal-title').innerText = 'নতুন টাস্ক তৈরি করুন';
+                document.getElementById('form-date').value = new Date().toISOString().split('T')[0];
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeTaskModal() {
+            const modal = document.getElementById('task-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function editTask(id) {
+            openTaskModal(id);
+        }
+
+        function handleTaskSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('task-id').value;
+            const title = document.getElementById('form-title').value;
+            const category = document.getElementById('form-category').value;
+            const priority = document.getElementById('form-priority').value;
+            const due_date = document.getElementById('form-date').value;
+            const description = document.getElementById('form-description').value;
+
+            if (id) {
+                // Edit
+                tasks = tasks.map(t => t.id === id ? { ...t, title, category, priority, due_date, description } : t);
+                showToast('টাস্ক সফলভাবে আপডেট করা হয়েছে');
+            } else {
+                // Create
+                const newTask = {
+                    id: 'task_' + Date.now(),
+                    title,
+                    category,
+                    priority,
+                    due_date,
+                    completed: false,
+                    description
+                };
+                tasks.unshift(newTask);
+                showToast('নতুন টাস্ক যোগ করা হয়েছে');
+            }
+
+            saveTasks();
+            render();
+            closeTaskModal();
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const bgClass = type === 'error' ? 'bg-slate-900 text-white' : 'bg-slate-900 text-white';
+            const icon = type === 'error' ? 'fa-circle-exclamation text-rose-400' : 'fa-circle-check text-brand-400';
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl text-xs font-medium animate-fade-in ${bgClass}`;
+            toast.innerHTML = `<i class="fa-solid ${icon} text-sm"></i><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
